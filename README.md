@@ -267,6 +267,9 @@ If the binary cannot be found or does not start, the adapter transparently falls
 -->
 
 ## Changelog
+### **WORK IN PROGRESS**
+* (@GermanBluefox) The used ports (the port of the adapter and, if go2rtc runs, its API and RTSP ports) are reported to js-controller 8, which warns when a port is used twice
+
 ### 3.6.0 (2026-11-23)
 * (@GermanBluefox) Fixed: the message `image` answers the text of an error (e.g. a timeout of the camera) instead of an empty `error` object
 * (@GermanBluefox) Added the standard commands of the shared catalog: camera.getCameras (`getCameras`), camera.snapshot (`snapshot`)

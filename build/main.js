@@ -17,6 +17,7 @@ const Go2RtcServer_1 = __importDefault(require("./lib/Go2RtcServer"));
 const UnifiProtectClient_1 = __importDefault(require("./lib/UnifiProtectClient"));
 const help_1 = require("./lib/help");
 const standard_1 = require("./lib/standard");
+const usedResources_1 = require("./lib/usedResources");
 const WIN_FFMPEG_VERSION = '2025-02-02-git-957eb2323a-full_build-www.gyan.dev';
 /**
  * Interval a GUI client has to re-subscribe within, answered to every subscription. After it runs
@@ -624,7 +625,11 @@ class CamerasAdapter extends adapter_core_1.Adapter {
             }
         });
         this.server.on('clientError', (_err, socket) => socket.end('HTTP/1.1 400 Bad Request\r\n\r\n'));
-        this.server.listen({ port: this.config.port || 8200, host: this.config.bind }, () => this.log.info(`Server started on ${this.config.bind}:${this.config.port}`));
+        this.server.listen({ port: this.config.port || 8200, host: this.config.bind }, () => {
+            this.log.info(`Server started on ${this.config.bind}:${this.config.port}`);
+            const port = parseInt(this.config.port, 10) || 8200;
+            void (0, usedResources_1.registerUsedResource)(this, 'tcpPort', this.config.bind ? { port, bind: this.config.bind } : { port });
+        });
     }
     async syncConfig() {
         try {
@@ -802,6 +807,17 @@ class CamerasAdapter extends adapter_core_1.Adapter {
             catch (e) {
                 this.log.warn(`Cannot start go2rtc: ${e}`);
                 this.go2rtc = null;
+            }
+            if (this.go2rtc) {
+                // The go2rtc process listens on these ports of localhost, see Go2RtcServer.writeConfig()
+                void (0, usedResources_1.registerUsedResource)(this, 'tcpPort', {
+                    port: parseInt(this.config.go2rtcApiPort, 10) || 1984,
+                    bind: '127.0.0.1',
+                });
+                void (0, usedResources_1.registerUsedResource)(this, 'tcpPort', {
+                    port: parseInt(this.config.go2rtcRtspPort, 10) || 8554,
+                    bind: '127.0.0.1',
+                });
             }
         }
         // init all required camera providers

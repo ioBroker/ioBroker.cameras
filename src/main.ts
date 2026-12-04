@@ -26,6 +26,7 @@ import Go2RtcServer from './lib/Go2RtcServer';
 import UnifiProtectClient from './lib/UnifiProtectClient';
 import { COMMANDS, HELP } from './lib/help';
 import { checkFileName, findCamera, isStandardError, type StandardCamera, type StandardError } from './lib/standard';
+import { registerUsedResource } from './lib/usedResources';
 
 const WIN_FFMPEG_VERSION = '2025-02-02-git-957eb2323a-full_build-www.gyan.dev';
 
@@ -749,9 +750,11 @@ export class CamerasAdapter extends Adapter {
 
         this.server.on('clientError', (_err, socket) => socket.end('HTTP/1.1 400 Bad Request\r\n\r\n'));
 
-        this.server.listen({ port: this.config.port || 8200, host: this.config.bind }, () =>
-            this.log.info(`Server started on ${this.config.bind}:${this.config.port}`),
-        );
+        this.server.listen({ port: this.config.port || 8200, host: this.config.bind }, () => {
+            this.log.info(`Server started on ${this.config.bind}:${this.config.port}`);
+            const port = parseInt(this.config.port as string, 10) || 8200;
+            void registerUsedResource(this, 'tcpPort', this.config.bind ? { port, bind: this.config.bind } : { port });
+        });
     }
 
     async syncConfig(): Promise<void> {
@@ -944,6 +947,17 @@ export class CamerasAdapter extends Adapter {
             } catch (e) {
                 this.log.warn(`Cannot start go2rtc: ${e as Error}`);
                 this.go2rtc = null;
+            }
+            if (this.go2rtc) {
+                // The go2rtc process listens on these ports of localhost, see Go2RtcServer.writeConfig()
+                void registerUsedResource(this, 'tcpPort', {
+                    port: parseInt(this.config.go2rtcApiPort as string, 10) || 1984,
+                    bind: '127.0.0.1',
+                });
+                void registerUsedResource(this, 'tcpPort', {
+                    port: parseInt(this.config.go2rtcRtspPort as string, 10) || 8554,
+                    bind: '127.0.0.1',
+                });
             }
         }
 
