@@ -141,6 +141,7 @@
     "loglevel": "info",
     "webExtension": "build/lib/web.js",
     "mode": "daemon",
+    "declareUsedResources": true,
     "type": "multimedia",
     "adminUI": {
       "config": "materialize"
