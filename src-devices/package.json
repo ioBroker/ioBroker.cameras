@@ -17,7 +17,7 @@
         "@iobroker/json-config": "^10.1.12",
         "@module-federation/runtime": "^2.9.2",
         "@module-federation/vite": "^1.23.9",
-        "@mui/icons-material": "^9.5.0",
+        "@mui/icons-material": "^9.6.0",
         "@mui/material": "^9.5.0",
         "@types/react": "^19.3.3",
         "@types/react-dom": "^19.3.0",
