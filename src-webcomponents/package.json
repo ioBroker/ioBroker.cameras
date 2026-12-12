@@ -12,6 +12,6 @@
         "@iobroker/types": "^7.2.5",
         "@iobroker/web-components": "^0.6.0",
         "typescript": "~6.0.3",
-        "vite": "^8.3.5"
+        "vite": "^8.4.1"
     }
 }
